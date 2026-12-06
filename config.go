@@ -16,7 +16,6 @@ type Config struct {
 	YtdlpDownloadDir string `env:"YTDLP_DOWNLOAD_DIR,required"`
 }
 
-// どこからでも参照できるパッケージ変数
 var cfg Config
 
 func readEnv() Config {

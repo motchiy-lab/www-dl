@@ -8,23 +8,20 @@ import (
 )
 
 func ytdlpHandler(w http.ResponseWriter, r *http.Request) {
-	// 例: /ytdlp?id=report.pdf のように受け取る
-	name := r.URL.Query().Get("id")
-	if name == "" {
+	task_id := r.URL.Query().Get("id")
+	if task_id == "" {
 		http.Error(w, "file parameter is required", http.StatusBadRequest)
 		return
 	}
 
-	// パストラバーサル（../ などで親ディレクトリへ抜ける攻撃）を防ぐためファイル名のみに制限
-	cleanName := filepath.Base(name)
-	if cleanName != name || strings.Contains(name, "..") {
+	cleanTaskID := filepath.Base(task_id)
+	if cleanTaskID != task_id || strings.Contains(task_id, "..") {
 		http.Error(w, "invalid file name", http.StatusBadRequest)
 		return
 	}
 
-	fullPath := filepath.Join(cfg.YtdlpDownloadDir, cleanName)
+	fullPath := filepath.Join(cfg.YtdlpDownloadDir, cleanTaskID)
 
-	// ブラウザにダウンロードさせるヘッダを設定
-	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", cleanName))
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", cleanTaskID))
 	http.ServeFile(w, r, fullPath)
 }
