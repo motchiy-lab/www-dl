@@ -53,8 +53,10 @@ jobs:
       - name: Check deployment checkout is clean
         shell: bash
         run: |
-          if [[ -n "$(git -C "$DEPLOY_DIR" status --porcelain --untracked-files=all)" ]]; then
-            echo "Deployment checkout has local changes; refusing to overwrite them" >&2
+          changes="$(git -C "$DEPLOY_DIR" status --short --untracked-files=all)"
+          if [[ -n "$changes" ]]; then
+            echo "Deployment checkout has local changes; refusing to overwrite them:" >&2
+            printf '%s\n' "$changes" >&2
             exit 1
           fi
 
