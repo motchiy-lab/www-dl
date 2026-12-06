@@ -21,7 +21,7 @@ func main() {
 	}
 
 	if cfg.Debug {
-		log.Printf("Debug mode server listening on http://localhost%s", addr)
+		log.Printf("Debug mode server listening on http://%s", addr)
 		if err := srv.ListenAndServe(); err != nil {
 			log.Fatal(err)
 		}
@@ -40,7 +40,7 @@ func main() {
 		Certificates: []tls.Certificate{cert},
 		MinVersion:   tls.VersionTLS12,
 	}
-	log.Printf("HTTPS server listening on https://localhost%s", addr)
+	log.Printf("HTTPS server listening on https://%s", addr)
 	if err := srv.ListenAndServeTLS("", ""); err != nil {
 		log.Fatal(err)
 	}
