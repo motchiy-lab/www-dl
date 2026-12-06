@@ -5,5 +5,7 @@ import (
 )
 
 func server(mux *http.ServeMux) {
-	mux.HandleFunc("/ytdlp", ytdlpHandler)
+	limiter := newIPRateLimiter(requestsPerSecond, requestBurst, maxTrackedClients)
+	handler := limitRequests(http.HandlerFunc(ytdlpHandler), limiter, maxConcurrentRequests)
+	mux.Handle("/ytdlp", handler)
 }
