@@ -10,6 +10,7 @@ import (
 
 type Config struct {
 	Port             int    `env:"PORT" envDefault:"8080"`
+	TimeOut          int    `env:"TIMEOUT_SECOND,required"`
 	Debug            bool   `env:"DEBUG" envDefault:"false"`
 	CertFile         string `env:"SSL_CERT_FILE"`
 	KeyFile          string `env:"SSL_KEY_FILE"`

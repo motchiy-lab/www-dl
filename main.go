@@ -17,7 +17,7 @@ func main() {
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           mux,
-		ReadHeaderTimeout: 10 * time.Second,
+		ReadHeaderTimeout: time.Duration(cfg.TimeOut) * time.Second,
 	}
 
 	if cfg.Debug {
