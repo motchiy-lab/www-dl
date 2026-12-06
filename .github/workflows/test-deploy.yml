@@ -1,0 +1,76 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: www-dl-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Run tests
+        run: go test ./...
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, http]
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    env:
+      DEPLOY_DIR: /opt/www-dl
+      SYSTEMD_SERVICE: www-dl.service
+    steps:
+      - name: Verify deployment checkout exists
+        shell: bash
+        run: |
+          if [[ ! -d "$DEPLOY_DIR/.git" ]]; then
+            echo "Deployment checkout not found: $DEPLOY_DIR" >&2
+            exit 1
+          fi
+
+      - name: Verify deployment branch
+        shell: bash
+        run: |
+          if [[ "$(git -C "$DEPLOY_DIR" branch --show-current)" != "main" ]]; then
+            echo "Deployment checkout must be on the main branch" >&2
+            exit 1
+          fi
+
+      - name: Check deployment checkout is clean
+        shell: bash
+        run: |
+          if [[ -n "$(git -C "$DEPLOY_DIR" status --porcelain --untracked-files=all)" ]]; then
+            echo "Deployment checkout has local changes; refusing to overwrite them" >&2
+            exit 1
+          fi
+
+      - name: Pull latest main
+        shell: bash
+        run: git -C "$DEPLOY_DIR" pull --ff-only origin main
+
+      - name: Build application
+        shell: bash
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: go build -o www-dl .
+
+      - name: Restart systemd service
+        shell: bash
+        run: sudo -n systemctl restart "$SYSTEMD_SERVICE"
+
+      - name: Verify systemd service is active
+        shell: bash
+        run: systemctl is-active --quiet "$SYSTEMD_SERVICE"
