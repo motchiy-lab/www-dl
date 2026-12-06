@@ -34,7 +34,7 @@ func main() {
 
 	cert, err := tls.LoadX509KeyPair(cfg.CertFile, cfg.KeyFile)
 	if err != nil {
-		log.Fatalf("failed to load tls key pair: %v", err)
+		log.Fatalf("Failed to load tls key pair: %v", err)
 	}
 	srv.TLSConfig = &tls.Config{
 		Certificates: []tls.Certificate{cert},
